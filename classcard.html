@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이온식 클래스카드 - 중2 과학 여러 가지 이온</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f4f5f7;
+            color: #212529;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .formula-font {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            letter-spacing: -0.02em;
+        }
+        /* 카드 플립 애니메이션 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* 클래스카드 고유 그린 컬러 */
+        .cc-green-bg {
+            background-color: #82c91e;
+        }
+        .cc-green-dark {
+            background-color: #74b816;
+        }
+        .cc-green-text {
+            color: #74b816;
+        }
+        .cc-green-border {
+            border-color: #82c91e;
+        }
+        /* 수식 위첨자/아래첨자 정교화 */
+        .ion-formula sub {
+            font-size: 0.62em;
+            bottom: -0.22em;
+            font-weight: 700;
+        }
+        .ion-formula sup {
+            font-size: 0.62em;
+            top: -0.52em;
+            font-weight: 700;
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f3f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ced4da;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #adb5bd;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="pb-24 min-h-screen flex flex-col">
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. 메인 홈 화면 (클래스카드 세트 뷰)         -->
+    <!-- ========================================== -->
+    <div id="home-view" class="flex-1 flex flex-col">
+        <!-- 최상단 네비게이션 -->
+        <header class="bg-white border-b border-gray-200 px-4 sm:px-8 h-12 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm text-gray-600 font-medium">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-[#82c91e] text-white font-extrabold text-xs">C</span>
+                <span class="font-bold text-gray-800">ClassCard</span>
+                <span class="text-gray-300">|</span>
+                <span class="text-gray-500 truncate">중2 과학 · 물질의 구성</span>
+            </div>
+            <button onclick="openResetModal()" class="text-xs text-gray-400 hover:text-red-500 transition flex items-center gap-1 px-2 py-1 rounded hover:bg-red-50">
+                <i class="fa-solid fa-rotate-right"></i> 학습기록 초기화
+            </button>
+        </header>
+
+        <!-- 상단 녹색 배너 (클래스카드 시그니처 헤더) -->
+        <section class="cc-green-bg text-white shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="bg-white text-[#66a80f] text-xs font-extrabold px-2.5 py-0.5 rounded shadow-xs">과학 · 화학</span>
+                    <span class="bg-black/15 text-white text-xs font-medium px-2.5 py-0.5 rounded">노트 필기 완벽 반영</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                    중2 과학 여러 가지 이온의 이름과 이온식
+                </h1>
+                <p class="text-white/90 text-sm font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span><strong id="total-count-badge">24</strong> 카드</span>
+                    <span class="opacity-60">|</span>
+                    <span>양이온 13종 · 음이온 11종 (다원자 이온 포함)</span>
+                </p>
+
+                <!-- 배너 하단 유틸리티 버튼 바 -->
+                <div class="mt-5 pt-4 border-t border-white/20 flex flex-wrap items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium text-white/95">
+                    <button onclick="startMode('memorize')" class="hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group"></i> 플래시카드 암기
+                    </button>
+                    <button onclick="startMode('recall')" class="hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check"></i> 4지선다 리콜
+                    </button>
+                    <button onclick="startMode('spell')" class="hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-keyboard"></i> 이온식 스펠링
+                    </button>
+                    <button onclick="openNoteSummaryModal()" class="hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 ml-auto bg-black/15">
+                        <i class="fa-solid fa-book-open"></i> 필기 노트 한눈에 보기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 컨트롤 & 필터 바 -->
+        <section class="max-w-6xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- 왼쪽: 구간 / 분류 선택 & 뜻 보기 체크박스 -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative">
+                        <select id="category-filter" onchange="handleFilterChange()" class="appearance-none bg-white border border-gray-300 hover:border-[#82c91e] text-gray-800 text-sm font-semibold rounded-lg pl-3.5 pr-9 py-2 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#82c91e] cursor-pointer">
+                            <option value="all">전체 학습 (24카드)</option>
+                            <option value="cation">양이온 전체 (13카드)</option>
+                            <option value="cation1">+1가 양이온 (6카드)</option>
+                            <option value="cation23">+2, +3가 양이온 (7카드)</option>
+                            <option value="anion">음이온 전체 (11카드)</option>
+                            <option value="anion1">-1가 음이온 (7카드)</option>
+                            <option value="anion2">-2가 음이온 (4카드)</option>
+                            <option value="polyatomic">다원자 이온 집중 (6카드)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-xs text-gray-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- 뜻 보기 체크박스 (클래스카드 스타일) -->
+                    <label class="inline-flex items-center gap-2 bg-white border border-gray-200 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-50 transition shadow-2xs">
+                        <input type="checkbox" id="show-meaning-checkbox" checked onchange="toggleShowMeaning()" class="w-4 h-4 accent-[#82c91e] rounded cursor-pointer">
+                        <span class="text-sm font-medium text-gray-700">뜻(이온 이름) 보기</span>
+                    </label>
+
+                    <!-- 즐겨찾기만 보기 -->
+                    <button id="fav-filter-btn" onclick="toggleFavFilter()" class="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition shadow-2xs">
+                        <i id="fav-filter-icon" class="fa-regular fa-star text-amber-400"></i>
+                        <span>별표만 (<span id="fav-count">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- 오른쪽: 카드 순서 섞기 / 앞뒤 전환 -->
+                <div class="flex items-center gap-2 self-end sm:self-auto">
+                    <button onclick="toggleHomeFrontSide()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-repeat text-[#74b816]"></i>
+                        <span id="home-side-label">앞면: 이온식</span>
+                    </button>
+                    <button onclick="shuffleHomeCards()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-shuffle text-[#74b816]"></i>
+                        <span>섞기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 구간 헤더 바 (클래스카드 '1구간' 스타일) -->
+            <div class="mt-4 bg-white border border-gray-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+                <div class="flex items-center gap-2.5">
+                    <span id="section-title" class="font-bold text-gray-800 text-sm sm:text-base">전체 구간</span>
+                    <span id="filtered-count-pill" class="text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">24개</span>
+                </div>
+                <!-- 구간별 암기/리콜/스펠 완료 체크 배지 -->
+                <div class="flex items-center gap-2">
+                    <div id="badge-mem-top" class="px-3 py-1 rounded-full text-xs font-bold border border-gray-200 text-gray-400 flex items-center gap-1">
+                        <i class="fa-solid fa-check"></i> 암기 <span id="top-mem-pct">0%</span>
+                    </div>
+                    <div id="badge-rec-top" class="px-3 py-1 rounded-full text-xs font-bold border border-gray-200 text-gray-400 flex items-center gap-1">
+                        <i class="fa-solid fa-check"></i> 리콜 <span id="top-rec-pct">0%</span>
+                    </div>
+                    <div id="badge-spl-top" class="px-3 py-1 rounded-full text-xs font-bold border border-gray-200 text-gray-400 flex items-center gap-1">
+                        <i class="fa-solid fa-check"></i> 스펠 <span id="top-spl-pct">0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 메인 4열 카드 그리드 -->
+        <main class="max-w-6xl w-full mx-auto px-4 sm:px-8 pb-8 flex-1">
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+            <!-- 빈 상태 안내 -->
+            <div id="empty-state" class="hidden py-16 text-center bg-white rounded-2xl border border-gray-200 mt-2">
+                <div class="w-14 h-14 bg-amber-50 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-regular fa-star"></i>
+                </div>
+                <p class="text-gray-700 font-bold text-base mb-1">표시할 이온 카드가 없습니다</p>
+                <p class="text-gray-400 text-sm mb-4">카드 왼쪽 상단의 별표(☆)를 눌러 중요한 이온을 즐겨찾기 해보세요!</p>
+                <button onclick="resetFilters()" class="bg-[#82c91e] hover:bg-[#74b816] text-white text-sm font-bold px-4 py-2 rounded-lg transition">
+                    전체 카드 보기
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. 하단 고정 학습 모드 바 (클래스카드 하단 바) -->
+    <!-- ========================================== -->
+    <footer id="bottom-study-bar" class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-8 py-2.5 flex items-center justify-between gap-2 overflow-x-auto">
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <!-- 암기 버튼 -->
+                <button onclick="startMode('memorize')" class="relative group flex items-center gap-2 sm:gap-3 bg-[#82c91e] hover:bg-[#74b816] active:scale-[0.98] text-white font-bold px-3.5 sm:px-5 py-2.5 rounded-lg shadow-xs transition cursor-pointer">
+                    <span class="text-sm sm:text-base">암기</span>
+                    <span id="bar-mem-pct" class="text-xs sm:text-sm font-extrabold bg-black/15 px-2 py-0.5 rounded">0%</span>
+                    <span id="bar-mem-check" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center shadow border-2 border-white">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                </button>
+
+                <!-- 리콜 버튼 -->
+                <button onclick="startMode('recall')" class="relative group flex items-center gap-2 sm:gap-3 bg-[#82c91e] hover:bg-[#74b816] active:scale-[0.98] text-white font-bold px-3.5 sm:px-5 py-2.5 rounded-lg shadow-xs transition cursor-pointer">
+                    <span class="text-sm sm:text-base">리콜</span>
+                    <span id="bar-rec-pct" class="text-xs sm:text-sm font-extrabold bg-black/15 px-2 py-0.5 rounded">0%</span>
+                    <span id="bar-rec-check" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center shadow border-2 border-white">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                </button>
+
+                <!-- 스펠 버튼 -->
+                <button onclick="startMode('spell')" class="relative group flex items-center gap-2 sm:gap-3 bg-[#82c91e] hover:bg-[#74b816] active:scale-[0.98] text-white font-bold px-3.5 sm:px-5 py-2.5 rounded-lg shadow-xs transition cursor-pointer">
+                    <span class="text-sm sm:text-base">스펠</span>
+                    <span id="bar-spl-pct" class="text-xs sm:text-sm font-extrabold bg-black/15 px-2 py-0.5 rounded">0%</span>
+                    <span id="bar-spl-check" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center shadow border-2 border-white">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                </button>
+
+                <!-- 매칭 미니게임 버튼 -->
+                <button onclick="startMode('matching')" class="flex items-center gap-1.5 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-bold px-3.5 sm:px-4 py-2.5 rounded-lg transition cursor-pointer shrink-0">
+                    <span class="text-sm sm:text-base">매칭</span>
+                    <span class="text-[11px] font-semibold text-[#74b816] bg-[#f4fce3] px-1.5 py-0.5 rounded">스피드</span>
+                </button>
+            </div>
+
+            <!-- 오른쪽: 실전 테스트 버튼 -->
+            <button onclick="startMode('test')" class="flex items-center gap-2 bg-[#74b816] hover:bg-[#66a80f] active:scale-[0.98] text-white font-bold px-4 sm:px-5 py-2.5 rounded-lg shadow-xs transition cursor-pointer shrink-0">
+                <span class="text-sm sm:text-base">테스트</span>
+                <span class="text-xs font-medium opacity-90 hidden sm:inline">(종합)</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 3. 학습 모드 오버레이 (암기 / 리콜 / 스펠 / 매칭) -->
+    <!-- ========================================== -->
+    <div id="study-overlay" class="hidden fixed inset-0 bg-[#f4f5f7] z-40 flex flex-col">
+        <!-- 학습 상단 헤더 -->
+        <header class="bg-white border-b border-gray-200 px-4 sm:px-8 h-14 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <button onclick="exitStudyMode()" class="w-9 h-9 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-600 transition" title="학습 종료 (ESC)">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="study-mode-badge" class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#82c91e] text-white">암기</span>
+                        <h2 id="study-mode-title" class="font-bold text-gray-800 text-sm sm:text-base">플래시카드 암기 학습</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 출제 방향 전환 토글 & 진행도 -->
+            <div class="flex items-center gap-3">
+                <button id="direction-toggle-btn" onclick="toggleStudyDirection()" class="text-xs sm:text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-left text-[#74b816]"></i>
+                    <span id="direction-label">이온식 → 이름</span>
+                </button>
+                <div class="text-xs sm:text-sm font-bold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
+                    <span id="study-progress-text" class="text-[#74b816]">1</span> / <span id="study-total-text">24</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 프로그레스 바 -->
+        <div class="w-full h-1.5 bg-gray-200 shrink-0">
+            <div id="study-progress-bar" class="h-full bg-[#82c91e] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- 학습 본문 컨테이너 -->
+        <div id="study-body" class="flex-1 overflow-y-auto flex flex-col items-center justify-center p-4 sm:p-6">
+            <!-- 모드별 UI가 여기에 주입됨 -->
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 4. 필기 노트 요약 모달 & 초기화 확인 모달     -->
+    <!-- ========================================== -->
+    <div id="note-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop">
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#82c91e]"></span>
+                    <h3 class="font-extrabold text-gray-800 text-lg">노트 정리 한눈에 보기 (전체 24종)</h3>
+                </div>
+                <button onclick="closeNoteSummaryModal()" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <!-- 양이온 테이블 -->
+                <div>
+                    <h4 class="font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-lg mb-2 flex items-center justify-between">
+                        <span>양이온 (+) — 전자를 잃은 이온</span>
+                        <span class="text-xs font-semibold">13종</span>
+                    </h4>
+                    <table class="w-full border-collapse border border-gray-200 text-center">
+                        <thead class="bg-gray-50 text-gray-600 text-xs">
+                            <tr>
+                                <th class="border border-gray-200 py-1.5">전하</th>
+                                <th class="border border-gray-200 py-1.5">이온 이름</th>
+                                <th class="border border-gray-200 py-1.5">이온식</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-cation-tbody" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+                <!-- 음이온 테이블 -->
+                <div>
+                    <h4 class="font-bold text-blue-600 bg-blue-50 px-3 py-2 rounded-lg mb-2 flex items-center justify-between">
+                        <span>음이온 (-) — 전자를 얻은 이온</span>
+                        <span class="text-xs font-semibold">11종</span>
+                    </h4>
+                    <table class="w-full border-collapse border border-gray-200 text-center">
+                        <thead class="bg-gray-50 text-gray-600 text-xs">
+                            <tr>
+                                <th class="border border-gray-200 py-1.5">전하</th>
+                                <th class="border border-gray-200 py-1.5">이온 이름</th>
+                                <th class="border border-gray-200 py-1.5">이온식</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-anion-tbody" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                    <div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
+                        <p class="font-bold mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> 노트 핵심 암기 팁!</p>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><strong>다원자 이온(원자 덩어리):</strong> NH<sub>4</sub><sup>+</sup>, NO<sub>3</sub><sup>-</sup>, OH<sup>-</sup>, MnO<sub>4</sub><sup>-</sup>, SO<sub>4</sub><sup>2-</sup>, CO<sub>3</sub><sup>2-</sup></li>
+                            <li><strong>과망가니즈산 이온 (MnO<sub>4</sub><sup>-</sup>):</strong> 수용액에서 <strong>보라색</strong>을 띰!</li>
+                            <li><strong>구리 이온 (Cu<sup>2+</sup>):</strong> 수용액에서 <strong>파란색</strong>을 띰!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 초기화 확인 모달 -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl animate-pop text-center">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-gray-900 text-lg mb-1">학습 기록을 초기화할까요?</h3>
+            <p class="text-gray-500 text-sm mb-5">암기·리콜·스펠 진행률(%)과 즐겨찾기 별표가 모두 초기 상태로 돌아갑니다.</p>
+            <div class="flex gap-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">취소</button>
+                <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm transition">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 전체 24종 이온 데이터베이스 (첨부된 3장의 노트 필기 중복 제거 후 100% 반영)
+        // =========================================================================
+        const IONS_DATA = [
+            // 양이온 (+1)
+            { id: 1, formulaHtml: "H<sup>+</sup>", plainFormula: "H+", name: "수소 이온", group: "cation1", type: "cation", charge: "+1", note: "가장 가벼운 양이온" },
+            { id: 2, formulaHtml: "Na<sup>+</sup>", plainFormula: "Na+", name: "나트륨 이온", group: "cation1", type: "cation", charge: "+1", note: "불꽃 반응 노란색" },
+            { id: 3, formulaHtml: "Li<sup>+</sup>", plainFormula: "Li+", name: "리튬 이온", group: "cation1", type: "cation", charge: "+1", note: "불꽃 반응 빨간색" },
+            { id: 4, formulaHtml: "K<sup>+</sup>", plainFormula: "K+", name: "칼륨 이온", group: "cation1", type: "cation", charge: "+1", note: "불꽃 반응 보라색" },
+            { id: 5, formulaHtml: "Ag<sup>+</sup>", plainFormula: "Ag+", name: "은 이온", group: "cation1", type: "cation", charge: "+1", note: "염화 이온과 만나 흰색 앙금(AgCl)" },
+            { id: 6, formulaHtml: "NH<sub>4</sub><sup>+</sup>", plainFormula: "NH4+", name: "암모늄 이온", group: "cation1", type: "cation", charge: "+1", polyatomic: true, note: "다원자 양이온 (덩어리 이온)" },
+
+            // 양이온 (+2)
+            { id: 7, formulaHtml: "Cu<sup>2+</sup>", plainFormula: "Cu2+", name: "구리 이온", group: "cation23", type: "cation", charge: "+2", note: "물에 녹았을 때 파란색" },
+            { id: 8, formulaHtml: "Fe<sup>2+</sup>", plainFormula: "Fe2+", name: "철 이온", group: "cation23", type: "cation", charge: "+2", note: "철(II) 이온" },
+            { id: 9, formulaHtml: "Zn<sup>2+</sup>", plainFormula: "Zn2+", name: "아연 이온", group: "cation23", type: "cation", charge: "+2", note: "+2가 금속 양이온" },
+            { id: 10, formulaHtml: "Pb<sup>2+</sup>", plainFormula: "Pb2+", name: "납 이온", group: "cation23", type: "cation", charge: "+2", note: "아이오딘화 이온과 노란색 앙금" },
+            { id: 11, formulaHtml: "Mg<sup>2+</sup>", plainFormula: "Mg2+", name: "마그네슘 이온", group: "cation23", type: "cation", charge: "+2", note: "전자 2개를 잃은 양이온" },
+            { id: 12, formulaHtml: "Ca<sup>2+</sup>", plainFormula: "Ca2+", name: "칼슘 이온", group: "cation23", type: "cation", charge: "+2", note: "탄산 이온과 만나 흰색 앙금(CaCO3)" },
+
+            // 양이온 (+3)
+            { id: 13, formulaHtml: "Al<sup>3+</sup>", plainFormula: "Al3+", name: "알루미늄 이온", group: "cation23", type: "cation", charge: "+3", note: "전자 3개를 잃은 +3가 양이온" },
+
+            // 음이온 (-1)
+            { id: 14, formulaHtml: "F<sup>-</sup>", plainFormula: "F-", name: "플루오린화 이온", group: "anion1", type: "anion", charge: "-1", note: "~화 이온 (원소 이름 뒤 '화')" },
+            { id: 15, formulaHtml: "Cl<sup>-</sup>", plainFormula: "Cl-", name: "염화 이온", group: "anion1", type: "anion", charge: "-1", note: "염소의 음이온 (~화 이온)" },
+            { id: 16, formulaHtml: "Br<sup>-</sup>", plainFormula: "Br-", name: "브로민화 이온", group: "anion1", type: "anion", charge: "-1", note: "브로민의 음이온 (~화 이온)" },
+            { id: 17, formulaHtml: "I<sup>-</sup>", plainFormula: "I-", name: "아이오딘화 이온", group: "anion1", type: "anion", charge: "-1", note: "아이오딘의 음이온 (~화 이온)" },
+            { id: 18, formulaHtml: "NO<sub>3</sub><sup>-</sup>", plainFormula: "NO3-", name: "질산 이온", group: "anion1", type: "anion", charge: "-1", polyatomic: true, note: "다원자 음이온 (덩어리 이온)" },
+            { id: 19, formulaHtml: "OH<sup>-</sup>", plainFormula: "OH-", name: "수산화 이온", group: "anion1", type: "anion", charge: "-1", polyatomic: true, note: "다원자 음이온 (염기성)" },
+            { id: 20, formulaHtml: "MnO<sub>4</sub><sup>-</sup>", plainFormula: "MnO4-", name: "과망가니즈산 이온", group: "anion1", type: "anion", charge: "-1", polyatomic: true, note: "물에 녹았을 때 보라색 (다원자 이온)" },
+
+            // 음이온 (-2)
+            { id: 21, formulaHtml: "O<sup>2-</sup>", plainFormula: "O2-", name: "산화 이온", group: "anion2", type: "anion", charge: "-2", note: "산소의 음이온 (~화 이온)" },
+            { id: 22, formulaHtml: "S<sup>2-</sup>", plainFormula: "S2-", name: "황화 이온", group: "anion2", type: "anion", charge: "-2", note: "황의 음이온 (~화 이온)" },
+            { id: 23, formulaHtml: "SO<sub>4</sub><sup>2-</sup>", plainFormula: "SO42-", name: "황산 이온", group: "anion2", type: "anion", charge: "-2", polyatomic: true, note: "다원자 음이온 (덩어리 이온)" },
+            { id: 24, formulaHtml: "CO<sub>3</sub><sup>2-</sup>", plainFormula: "CO32-", name: "탄산 이온", group: "anion2", type: "anion", charge: "-2", polyatomic: true, note: "다원자 음이온 (덩어리 이온)" }
+        ];
+
+        // =========================================================================
+        // 2. 상태 관리 & LocalStorage 동기화
+        // =========================================================================
+        const STORAGE_KEY = "ion_classcard_state_v1";
+
+        let appState = {
+            favorites: [],
+            progress: {
+                memorize: 0,
+                recall: 0,
+                spell: 0
+            },
+            showMeaning: true,
+            favOnly: false,
+            category: "all",
+            homeFrontSide: "formula", // 'formula' | 'name'
+            customOrder: IONS_DATA.map(i => i.id)
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                    if (!appState.customOrder || appState.customOrder.length !== IONS_DATA.length) {
+                        appState.customOrder = IONS_DATA.map(i => i.id);
+                    }
+                }
+            } catch (e) {
+                console.error("상태 불러오기 실패:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("상태 저장 실패:", e);
+            }
+        }
+
+        // 현재 필터링된 이온 목록 반환
+        function getFilteredIons() {
+            const ordered = appState.customOrder.map(id => IONS_DATA.find(item => item.id === id)).filter(Boolean);
+            return ordered.filter(ion => {
+                if (appState.favOnly && !appState.favorites.includes(ion.id)) return false;
+                if (appState.category === "all") return true;
+                if (appState.category === "cation") return ion.type === "cation";
+                if (appState.category === "anion") return ion.type === "anion";
+                if (appState.category === "polyatomic") return Boolean(ion.polyatomic);
+                return ion.group === appState.category;
+            });
+        }
+
+        // =========================================================================
+        // 3. 홈 화면 렌더링 및 인터랙션
+        // =========================================================================
+        function renderHome() {
+            const filtered = getFilteredIons();
+            const grid = document.getElementById("cards-grid");
+            const emptyState = document.getElementById("empty-state");
+
+            // 카운트 및 레이블 업데이트
+            document.getElementById("fav-count").textContent = appState.favorites.length;
+            document.getElementById("filtered-count-pill").textContent = `${filtered.length}개`;
+            document.getElementById("show-meaning-checkbox").checked = appState.showMeaning;
+            document.getElementById("category-filter").value = appState.category;
+
+            const selectEl = document.getElementById("category-filter");
+            const selectedText = selectEl.options[selectEl.selectedIndex].text.split("(")[0].trim();
+            document.getElementById("section-title").textContent = appState.favOnly ? `${selectedText} · 별표 카드` : selectedText;
+
+            // 별표 필터 버튼 스타일
+            const favBtn = document.getElementById("fav-filter-btn");
+            const favIcon = document.getElementById("fav-filter-icon");
+            if (appState.favOnly) {
+                favBtn.classList.add("border-amber-400", "bg-amber-50", "text-amber-800");
+                favIcon.className = "fa-solid fa-star text-amber-400";
+            } else {
+                favBtn.classList.remove("border-amber-400", "bg-amber-50", "text-amber-800");
+                favIcon.className = "fa-regular fa-star text-amber-400";
+            }
+
+            // 앞면 기준 텍스트
+            document.getElementById("home-side-label").textContent =
+                appState.homeFrontSide === "formula" ? "앞면: 이온식" : "앞면: 이온 이름";
+
+            // 진행률 배지 업데이트
+            updateProgressUI();
+
+            // 카드 그리드 렌더링
+            grid.innerHTML = "";
+            if (filtered.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            filtered.forEach(ion => {
+                const isFav = appState.favorites.includes(ion.id);
+                const chargeBadgeColor = ion.type === "cation"
+                    ? "bg-rose-50 text-rose-600 border-rose-200"
+                    : "bg-blue-50 text-blue-600 border-blue-200";
+
+                const frontContent = appState.homeFrontSide === "formula"
+                    ? `<div class="ion-formula formula-font text-3xl sm:text-4xl font-extrabold text-gray-800 tracking-tight">${ion.formulaHtml}</div>`
+                    : `<div class="text-xl sm:text-2xl font-extrabold text-gray-800">${ion.name}</div>`;
+
+                const bottomContent = appState.homeFrontSide === "formula"
+                    ? `<div class="text-base font-bold text-gray-600">${ion.name}</div>`
+                    : `<div class="ion-formula formula-font text-2xl font-extrabold text-[#66a80f]">${ion.formulaHtml}</div>`;
+
+                const cardEl = document.createElement("div");
+                cardEl.className = "bg-white border border-gray-200 hover:border-[#82c91e] rounded-xl p-4 h-44 flex flex-col justify-between shadow-2xs hover:shadow-md transition cursor-pointer relative group";
+                cardEl.onclick = (e) => {
+                    if (e.target.closest(".fav-btn")) return;
+                    cardEl.classList.toggle("is-flipped");
+                    const frontBox = cardEl.querySelector(".card-main-view");
+                    const backBox = cardEl.querySelector(".card-flip-view");
+                    frontBox.classList.toggle("hidden");
+                    backBox.classList.toggle("hidden");
+                };
+
+                cardEl.innerHTML = `
+                    <!-- 상단: 별표 + 전하/다원자 배지 -->
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="toggleFavorite(${ion.id})" class="fav-btn w-8 h-8 -ml-1.5 -mt-1.5 rounded-full hover:bg-gray-100 flex items-center justify-center transition" title="즐겨찾기">
+                            <i class="${isFav ? 'fa-solid fa-star text-amber-400' : 'fa-regular fa-star text-gray-300 group-hover:text-gray-400'} text-lg"></i>
+                        </button>
+                        <div class="flex items-center gap-1">
+                            ${ion.polyatomic ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-600 border border-purple-200">다원자</span>' : ''}
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${chargeBadgeColor}">${ion.charge}</span>
+                        </div>
+                    </div>
+
+                    <!-- 기본 뷰 (앞면 + 하단 뜻 보기) -->
+                    <div class="card-main-view flex-1 flex flex-col items-center justify-center text-center">
+                        <div class="my-auto">${frontContent}</div>
+                        <div class="w-full pt-2 border-t border-gray-100 ${appState.showMeaning ? 'opacity-100' : 'opacity-0'} transition-opacity duration-200">
+                            ${bottomContent}
+                        </div>
+                    </div>
+
+                    <!-- 클릭해서 뒤집었을 때 뷰 -->
+                    <div class="card-flip-view hidden flex-1 flex flex-col items-center justify-center text-center bg-[#f4fce3]/60 -mx-2 -mb-2 rounded-lg p-2">
+                        <div class="text-xs font-bold text-[#66a80f] mb-1">정답 확인</div>
+                        <div class="ion-formula formula-font text-2xl font-extrabold text-gray-900 mb-0.5">${ion.formulaHtml}</div>
+                        <div class="text-sm font-bold text-gray-700">${ion.name}</div>
+                        <div class="text-[11px] text-gray-500 mt-1 line-clamp-1">${ion.note}</div>
+                    </div>
+                `;
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function updateProgressUI() {
+            const modes = [
+                { key: "memorize", barPct: "bar-mem-pct", barCheck: "bar-mem-check", topPct: "top-mem-pct", topBadge: "badge-mem-top" },
+                { key: "recall", barPct: "bar-rec-pct", barCheck: "bar-rec-check", topPct: "top-rec-pct", topBadge: "badge-rec-top" },
+                { key: "spell", barPct: "bar-spl-pct", barCheck: "bar-spl-check", topPct: "top-spl-pct", topBadge: "badge-spl-top" }
+            ];
+
+            modes.forEach(m => {
+                const pct = appState.progress[m.key] || 0;
+                document.getElementById(m.barPct).textContent = `${pct}%`;
+                document.getElementById(m.topPct).textContent = `${pct}%`;
+
+                const checkEl = document.getElementById(m.barCheck);
+                const topBadgeEl = document.getElementById(m.topBadge);
+
+                if (pct >= 100) {
+                    checkEl.classList.remove("hidden");
+                    topBadgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-[#e9fac8] border border-[#82c91e] text-[#5c940d] flex items-center gap-1";
+                } else if (pct > 0) {
+                    checkEl.classList.add("hidden");
+                    topBadgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-gray-50 border border-gray-300 text-gray-700 flex items-center gap-1";
+                } else {
+                    checkEl.classList.add("hidden");
+                    topBadgeEl.className = "px-3 py-1 rounded-full text-xs font-bold border border-gray-200 text-gray-400 flex items-center gap-1";
+                }
+            });
+        }
+
+        function toggleFavorite(id) {
+            const idx = appState.favorites.indexOf(id);
+            if (idx > -1) {
+                appState.favorites.splice(idx, 1);
+            } else {
+                appState.favorites.push(id);
+                showToast("별표 카드에 추가되었습니다 ★");
+            }
+            saveState();
+            renderHome();
+        }
+
+        function handleFilterChange() {
+            appState.category = document.getElementById("category-filter").value;
+            saveState();
+            renderHome();
+        }
+
+        function toggleShowMeaning() {
+            appState.showMeaning = document.getElementById("show-meaning-checkbox").checked;
+            saveState();
+            renderHome();
+        }
+
+        function toggleFavFilter() {
+            appState.favOnly = !appState.favOnly;
+            saveState();
+            renderHome();
+        }
+
+        function resetFilters() {
+            appState.category = "all";
+            appState.favOnly = false;
+            saveState();
+            renderHome();
+        }
+
+        function toggleHomeFrontSide() {
+            appState.homeFrontSide = appState.homeFrontSide === "formula" ? "name" : "formula";
+            saveState();
+            renderHome();
+        }
+
+        function shuffleHomeCards() {
+            const arr = [...appState.customOrder];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            appState.customOrder = arr;
+            saveState();
+            renderHome();
+            showToast("카드 순서를 무작위로 섞었습니다.");
+        }
+
+        // =========================================================================
+        // 4. 학습 모드 엔진 (암기, 리콜, 스펠, 매칭, 테스트)
+        // =========================================================================
+        let studySession = {
+            mode: null,          // 'memorize' | 'recall' | 'spell' | 'matching' | 'test'
+            queue: [],           // 학습할 이온 객체 배열
+            totalInitial: 0,
+            completedCount: 0,
+            wrongCount: 0,
+            direction: "formula-to-name", // 'formula-to-name' | 'name-to-formula'
+            isFlipped: false,
+            isAnswered: false
+        };
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startMode(mode) {
+            let pool = getFilteredIons();
+            if (pool.length === 0) {
+                showToast("선택된 필터에 카드가 없어 전체 카드로 시작합니다.");
+                pool = [...IONS_DATA];
+            }
+
+            // 스펠 모드는 기본적으로 '이온 이름 → 이온식 직접 입력'이 가장 핵심이므로 기본값 설정
+            const defaultDir = mode === "spell" ? "name-to-formula" : "formula-to-name";
+
+            studySession = {
+                mode,
+                queue: shuffleArray(pool),
+                totalInitial: pool.length,
+                completedCount: 0,
+                wrongCount: 0,
+                direction: defaultDir,
+                isFlipped: false,
+                isAnswered: false
+            };
+
+            const modeMeta = {
+                memorize: { badge: "암기", title: "플래시카드 암기 학습" },
+                recall: { badge: "리콜", title: "4지선다 객관식 리콜" },
+                spell: { badge: "스펠", title: "이온식 & 이름 직접 입력" },
+                matching: { badge: "매칭", title: "이온 짝맞추기 스피드 게임" },
+                test: { badge: "테스트", title: "실전 종합 테스트 (객관식 + 주관식)" }
+            };
+
+            document.getElementById("study-mode-badge").textContent = modeMeta[mode].badge;
+            document.getElementById("study-mode-title").textContent = modeMeta[mode].title;
+
+            const dirBtn = document.getElementById("direction-toggle-btn");
+            if (mode === "matching") {
+                dirBtn.classList.add("hidden");
+            } else {
+                dirBtn.classList.remove("hidden");
+                updateDirectionLabel();
+            }
+
+            document.getElementById("study-overlay").classList.remove("hidden");
+
+            if (mode === "matching") {
+                renderMatchingGame(pool);
+            } else {
+                renderCurrentQuestion();
+            }
+        }
+
+        function exitStudyMode() {
+            document.getElementById("study-overlay").classList.add("hidden");
+            studySession.mode = null;
+            renderHome();
+        }
+
+        function toggleStudyDirection() {
+            studySession.direction = studySession.direction === "formula-to-name"
+                ? "name-to-formula"
+                : "formula-to-name";
+            updateDirectionLabel();
+            if (studySession.mode !== "matching") {
+                renderCurrentQuestion();
+            }
+        }
+
+        function updateDirectionLabel() {
+            document.getElementById("direction-label").textContent =
+                studySession.direction === "formula-to-name" ? "이온식 → 이름" : "이름 → 이온식";
+        }
+
+        function updateStudyHeaderProgress() {
+            const total = studySession.totalInitial;
+            const done = studySession.completedCount;
+            const currentNum = Math.min(done + 1, total);
+            const pct = Math.round((done / total) * 100);
+
+            document.getElementById("study-progress-text").textContent = currentNum;
+            document.getElementById("study-total-text").textContent = total;
+            document.getElementById("study-progress-bar").style.width = `${pct}%`;
+        }
+
+        function renderCurrentQuestion() {
+            if (studySession.queue.length === 0) {
+                renderStudyComplete();
+                return;
+            }
+
+            updateStudyHeaderProgress();
+            studySession.isFlipped = false;
+            studySession.isAnswered = false;
+
+            const current = studySession.queue[0];
+            if (studySession.mode === "memorize") {
+                renderMemorizeCard(current);
+            } else if (studySession.mode === "recall") {
+                renderRecallQuestion(current);
+            } else if (studySession.mode === "spell") {
+                renderSpellQuestion(current);
+            } else if (studySession.mode === "test") {
+                // 홀수 번째는 리콜, 짝수 번째는 스펠로 혼합 출제
+                if (studySession.completedCount % 2 === 0) {
+                    renderRecallQuestion(current, true);
+                } else {
+                    renderSpellQuestion(current, true);
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // A. 암기 모드 (Memorize)
+        // -------------------------------------------------------------------------
+        function renderMemorizeCard(ion) {
+            const body = document.getElementById("study-body");
+            const isFormulaFront = studySession.direction === "formula-to-name";
+            const isFav = appState.favorites.includes(ion.id);
+
+            const frontMain = isFormulaFront
+                ? `<div class="ion-formula formula-font text-5xl sm:text-7xl font-extrabold text-gray-900">${ion.formulaHtml}</div>`
+                : `<div class="text-3xl sm:text-5xl font-extrabold text-gray-900">${ion.name}</div>`;
+
+            const backMain = isFormulaFront
+                ? `<div class="text-3xl sm:text-4xl font-extrabold text-[#66a80f] mb-2">${ion.name}</div>
+                   <div class="ion-formula formula-font text-2xl font-bold text-gray-400">${ion.formulaHtml}</div>`
+                : `<div class="ion-formula formula-font text-5xl sm:text-6xl font-extrabold text-[#66a80f] mb-2">${ion.formulaHtml}</div>
+                   <div class="text-xl font-bold text-gray-500">${ion.name}</div>`;
+
+            body.innerHTML = `
+                <div class="w-full max-w-xl flex flex-col items-center animate-pop">
+                    <!-- 플래시카드 -->
+                    <div id="mem-card" onclick="revealMemorizeAnswer()" class="w-full bg-white border-2 border-gray-200 hover:border-[#82c91e] rounded-3xl shadow-lg p-6 sm:p-10 min-h-[300px] sm:min-h-[340px] flex flex-col justify-between cursor-pointer transition relative">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ion.type === 'cation' ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'}">
+                                ${ion.type === 'cation' ? '양이온' : '음이온'} (${ion.charge})
+                            </span>
+                            <button type="button" onclick="event.stopPropagation(); toggleFavoriteInStudy(${ion.id})" class="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center">
+                                <i class="${isFav ? 'fa-solid fa-star text-amber-400' : 'fa-regular fa-star text-gray-300'} text-xl"></i>
+                            </button>
+                        </div>
+
+                        <!-- 문제 영역 -->
+                        <div id="mem-front" class="my-auto text-center py-6">
+                            ${frontMain}
+                            <p class="text-xs text-gray-400 mt-5">카드를 클릭하거나 <kbd class="px-1.5 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-600 font-sans">Space</kbd> 를 눌러 의미 확인</p>
+                        </div>
+
+                        <!-- 정답 영역 (초기 숨김) -->
+                        <div id="mem-back" class="hidden my-auto text-center py-4 border-t border-dashed border-gray-200 pt-6">
+                            ${backMain}
+                            <div class="mt-4 inline-block bg-gray-100 text-gray-600 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full">
+                                💡 ${ion.note}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 하단 액션 버튼 영역 -->
+                    <div id="mem-actions-before" class="w-full mt-5">
+                        <button onclick="revealMemorizeAnswer()" class="w-full py-4 rounded-2xl bg-[#82c91e] hover:bg-[#74b816] text-white font-extrabold text-base sm:text-lg shadow-md transition cursor-pointer">
+                            의미 보기 <span class="text-xs font-normal opacity-85 ml-1">(Space)</span>
+                        </button>
+                    </div>
+
+                    <div id="mem-actions-after" class="hidden w-full mt-5 grid grid-cols-2 gap-3">
+                        <button onclick="handleMemorizeChoice(false)" class="py-4 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-200 text-rose-600 font-extrabold text-base sm:text-lg transition cursor-pointer flex flex-col items-center justify-center">
+                            <span>모르겠어요 💦</span>
+                            <span class="text-[11px] font-medium text-rose-400 mt-0.5">나중에 다시 출제 (X)</span>
+                        </button>
+                        <button onclick="handleMemorizeChoice(true)" class="py-4 rounded-2xl bg-[#82c91e] hover:bg-[#74b816] text-white font-extrabold text-base sm:text-lg shadow-md transition cursor-pointer flex flex-col items-center justify-center">
+                            <span>이제 알아요! 👍</span>
+                            <span class="text-[11px] font-medium text-white/85 mt-0.5">암기 완료 (Enter)</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function revealMemorizeAnswer() {
+            if (studySession.isFlipped) return;
+            studySession.isFlipped = true;
+            document.getElementById("mem-back").classList.remove("hidden");
+            document.getElementById("mem-actions-before").classList.add("hidden");
+            document.getElementById("mem-actions-after").classList.remove("hidden");
+            document.getElementById("mem-card").classList.add("border-[#82c91e]");
+        }
+
+        function handleMemorizeChoice(known) {
+            const current = studySession.queue.shift();
+            if (known) {
+                studySession.completedCount++;
+            } else {
+                studySession.wrongCount++;
+                // 2~3장 뒤에 다시 출제되도록 삽입
+                const insertIdx = Math.min(2, studySession.queue.length);
+                studySession.queue.splice(insertIdx, 0, current);
+            }
+            renderCurrentQuestion();
+        }
+
+        // -------------------------------------------------------------------------
+        // B. 리콜 모드 (Recall - 4지선다 객관식)
+        // -------------------------------------------------------------------------
+        function renderRecallQuestion(ion, isTestMode = false) {
+            const body = document.getElementById("study-body");
+            const isFormulaPrompt = studySession.direction === "formula-to-name";
+
+            // 오답 보기 3개 생성 (같은 양이온/음이온 계열 우선 섞어서 변별력 높임)
+            const sameTypePool = IONS_DATA.filter(item => item.id !== ion.id && item.type === ion.type);
+            const otherPool = IONS_DATA.filter(item => item.id !== ion.id);
+            const distractors = shuffleArray(sameTypePool.length >= 3 ? sameTypePool : otherPool).slice(0, 3);
+            const options = shuffleArray([ion, ...distractors]);
+
+            const promptHtml = isFormulaPrompt
+                ? `<div class="text-xs font-bold text-gray-400 mb-2">다음 이온식의 올바른 이름은?</div>
+                   <div class="ion-formula formula-font text-5xl sm:text-6xl font-extrabold text-gray-900">${ion.formulaHtml}</div>`
+                : `<div class="text-xs font-bold text-gray-400 mb-2">다음 이온 이름에 알맞은 이온식은?</div>
+                   <div class="text-3xl sm:text-4xl font-extrabold text-gray-900">${ion.name}</div>`;
+
+            const optionsHtml = options.map((opt, idx) => {
+                const label = isFormulaPrompt
+                    ? `<span class="font-bold text-base sm:text-lg">${opt.name}</span>`
+                    : `<span class="ion-formula formula-font font-extrabold text-xl sm:text-2xl">${opt.formulaHtml}</span>`;
+
+                return `
+                    <button type="button" id="recall-opt-${idx}" data-ion-id="${opt.id}" onclick="selectRecallOption(${idx}, ${opt.id === ion.id})"
+                        class="recall-option-btn w-full bg-white hover:bg-gray-50 border-2 border-gray-200 rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 transition cursor-pointer shadow-2xs">
+                        <span class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <div class="flex-1 text-gray-800">${label}</div>
+                        <span class="status-icon hidden text-lg"></span>
+                    </button>
+                `;
+            }).join("");
+
+            body.innerHTML = `
+                <div class="w-full max-w-xl flex flex-col gap-4 animate-pop">
+                    <!-- 문제 카드 -->
+                    <div class="bg-white border border-gray-200 rounded-3xl p-6 sm:p-9 text-center shadow-sm">
+                        ${isTestMode ? '<span class="inline-block text-[11px] font-bold bg-indigo-50 text-indigo-600 px-2.5 py-0.5 rounded-full mb-2">객관식 문항</span>' : ''}
+                        ${promptHtml}
+                    </div>
+
+                    <!-- 4지선다 보기 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${optionsHtml}
+                    </div>
+
+                    <!-- 오답 시 해설 및 다음 버튼 -->
+                    <div id="recall-feedback" class="hidden bg-white border-2 border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="text-sm">
+                            <p class="font-bold text-rose-600">아쉽네요! 정답을 확인하세요.</p>
+                            <p class="text-gray-700 mt-0.5">
+                                <span class="ion-formula font-extrabold">${ion.formulaHtml}</span> = <strong>${ion.name}</strong> (${ion.note})
+                            </p>
+                        </div>
+                        <button onclick="proceedAfterWrong()" class="px-4 py-2.5 rounded-xl bg-gray-900 text-white font-bold text-xs sm:text-sm shrink-0 hover:bg-gray-800 cursor-pointer">
+                            다음 문제 →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectRecallOption(selectedIdx, isCorrect) {
+            if (studySession.isAnswered) return;
+            studySession.isAnswered = true;
+
+            const current = studySession.queue[0];
+            const buttons = document.querySelectorAll(".recall-option-btn");
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const ionId = Number(btn.dataset.ionId);
+                const iconSpan = btn.querySelector(".status-icon");
+
+                if (ionId === current.id) {
+                    btn.classList.remove("border-gray-200", "bg-white");
+                    btn.classList.add("border-[#82c91e]", "bg-[#f4fce3]", "text-[#5c940d]");
+                    iconSpan.innerHTML = '<i class="fa-solid fa-circle-check text-[#74b816]"></i>';
+                    iconSpan.classList.remove("hidden");
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove("border-gray-200", "bg-white");
+                    btn.classList.add("border-rose-400", "bg-rose-50", "text-rose-700", "animate-shake");
+                    iconSpan.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+                    iconSpan.classList.remove("hidden");
+                }
+            });
+
+            if (isCorrect) {
+                studySession.queue.shift();
+                studySession.completedCount++;
+                setTimeout(() => {
+                    renderCurrentQuestion();
+                }, 550);
+            } else {
+                studySession.wrongCount++;
+                document.getElementById("recall-feedback").classList.remove("hidden");
+            }
+        }
+
+        function proceedAfterWrong() {
+            const current = studySession.queue.shift();
+            if (studySession.mode !== "test") {
+                // 테스트 모드가 아니면 틀린 카드를 뒤에 다시 출제
+                const insertIdx = Math.min(2, studySession.queue.length);
+                studySession.queue.splice(insertIdx, 0, current);
+            } else {
+                studySession.completedCount++;
+            }
+            renderCurrentQuestion();
+        }
+
+        // -------------------------------------------------------------------------
+        // C. 스펠 모드 (Spell - 수식 자동 정규화 + 원클릭 위첨자/아래첨자 키패드)
+        // -------------------------------------------------------------------------
+        function renderSpellQuestion(ion, isTestMode = false) {
+            const body = document.getElementById("study-body");
+            const isNameToFormula = studySession.direction === "name-to-formula";
+
+            const promptHtml = isNameToFormula
+                ? `<div class="text-xs font-bold text-gray-400 mb-2">다음 이온의 <strong>이온식</strong>을 입력하세요</div>
+                   <div class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-1">${ion.name}</div>
+                   <div class="text-xs text-gray-400">힌트: ${ion.type === 'cation' ? '양이온' : '음이온'} (${ion.charge})</div>`
+                : `<div class="text-xs font-bold text-gray-400 mb-2">다음 이온식의 <strong>이온 이름</strong>을 입력하세요</div>
+                   <div class="ion-formula formula-font text-5xl sm:text-6xl font-extrabold text-gray-900 mb-1">${ion.formulaHtml}</div>`;
+
+            // 이온식 입력 시 편리한 원클릭 특수문자 키패드
+            const keypadHtml = isNameToFormula ? `
+                <div class="mt-3">
+                    <div class="text-[11px] font-semibold text-gray-400 mb-1.5 text-center">원클릭 첨자 키패드 (또는 그냥 <code class="bg-gray-100 px-1 rounded text-gray-600">NH4+</code>, <code class="bg-gray-100 px-1 rounded text-gray-600">SO42-</code> 처럼 입력해도 정답 인정!)</div>
+                    <div class="flex flex-wrap justify-center gap-1.5">
+                        ${["₂", "₃", "₄", "⁺", "⁻", "²⁺", "²⁻", "³⁺"].map(ch => `
+                            <button type="button" onclick="insertSpellChar('${ch}')"
+                                class="px-3 py-1.5 bg-gray-100 hover:bg-[#e9fac8] active:scale-95 border border-gray-300 rounded-lg font-bold text-sm sm:text-base text-gray-800 transition cursor-pointer">
+                                ${ch}
+                            </button>
+                        `).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            body.innerHTML = `
+                <div class="w-full max-w-xl flex flex-col gap-4 animate-pop">
+                    <div class="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm">
+                        ${isTestMode ? '<span class="inline-block text-[11px] font-bold bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full mb-2">주관식 스펠링</span>' : ''}
+                        ${promptHtml}
+
+                        <form onsubmit="event.preventDefault(); checkSpellAnswer();" class="mt-6">
+                            <div class="relative max-w-md mx-auto">
+                                <input id="spell-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                                    placeholder="${isNameToFormula ? '예: Cu2+ 또는 NH4+' : '예: 수산화 이온'}"
+                                    class="w-full text-center text-xl sm:text-2xl font-bold border-2 border-gray-300 focus:border-[#82c91e] rounded-2xl px-4 py-3.5 focus:outline-none transition formula-font" />
+                            </div>
+                            ${keypadHtml}
+                            <div class="mt-5 flex gap-2 max-w-md mx-auto">
+                                <button type="button" onclick="skipSpellQuestion()" class="px-4 py-3.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm transition cursor-pointer">
+                                    모르겠어요
+                                </button>
+                                <button id="spell-submit-btn" type="submit" class="flex-1 py-3.5 rounded-xl bg-[#82c91e] hover:bg-[#74b816] text-white font-extrabold text-base shadow-sm transition cursor-pointer">
+                                    정답 확인 (Enter)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 피드백 영역 -->
+                    <div id="spell-feedback" class="hidden rounded-2xl p-4 text-center"></div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const inputEl = document.getElementById("spell-input");
+                if (inputEl) inputEl.focus();
+            }, 60);
+        }
+
+        function insertSpellChar(ch) {
+            const input = document.getElementById("spell-input");
+            if (!input || input.disabled) return;
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const val = input.value;
+            input.value = val.slice(0, start) + ch + val.slice(end);
+            input.focus();
+            input.setSelectionRange(start + ch.length, start + ch.length);
+        }
+
+        // 유니코드 위첨자/아래첨자 및 공백, 캐럿(^)을 표준 비교 문자열로 정규화
+        function normalizeFormula(str) {
+            const map = {
+                "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4",
+                "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+                "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
+                "⁺": "+", "⁻": "-", "−": "-", "–": "-"
+            };
+            let normalized = str.trim().replace(/\s+/g, "").replace(/\^/g, "");
+            normalized = normalized.replace(/[₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁺⁻−–]/g, m => map[m] || m);
+            // 대소문자 보정 (예: cu2+ -> Cu2+, nh4+ -> NH4+)
+            return normalized.toLowerCase();
+        }
+
+        function normalizeKoreanName(str) {
+            // 띄어쓰기 무시하고 비교 ('수소 이온' == '수소이온')
+            return str.trim().replace(/\s+/g, "");
+        }
+
+        function checkSpellAnswer() {
+            if (studySession.isAnswered) return;
+            const input = document.getElementById("spell-input");
+            const rawVal = input.value.trim();
+            if (!rawVal) {
+                input.focus();
+                return;
+            }
+
+            const current = studySession.queue[0];
+            const isNameToFormula = studySession.direction === "name-to-formula";
+
+            let isCorrect = false;
+            if (isNameToFormula) {
+                isCorrect = normalizeFormula(rawVal) === normalizeFormula(current.plainFormula);
+            } else {
+                isCorrect = normalizeKoreanName(rawVal) === normalizeKoreanName(current.name);
+            }
+
+            studySession.isAnswered = true;
+            input.disabled = true;
+            document.getElementById("spell-submit-btn").disabled = true;
+
+            const fb = document.getElementById("spell-feedback");
+            fb.classList.remove("hidden");
+
+            if (isCorrect) {
+                input.classList.remove("border-gray-300");
+                input.classList.add("border-[#82c91e]", "bg-[#f4fce3]", "text-[#5c940d]");
+                fb.className = "rounded-2xl p-4 text-center bg-[#e9fac8] border border-[#82c91e] text-[#5c940d] font-bold animate-pop";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> 정답입니다! (<span class="ion-formula">${current.formulaHtml}</span> : ${current.name})`;
+
+                studySession.queue.shift();
+                studySession.completedCount++;
+                setTimeout(() => {
+                    renderCurrentQuestion();
+                }, 700);
+            } else {
+                studySession.wrongCount++;
+                input.classList.remove("border-gray-300");
+                input.classList.add("border-rose-400", "bg-rose-50", "text-rose-700", "animate-shake");
+                fb.className = "rounded-2xl p-4 bg-rose-50 border-2 border-rose-200 text-rose-800 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div class="text-left text-sm">
+                        <p class="font-bold text-rose-600"><i class="fa-solid fa-circle-xmark mr-1"></i> 오답입니다! 정확한 표기를 확인하세요.</p>
+                        <p class="mt-1 text-base">정답: <span class="ion-formula formula-font font-extrabold text-gray-900">${current.formulaHtml}</span> — <strong>${current.name}</strong></p>
+                    </div>
+                    <button type="button" onclick="proceedAfterWrong()" class="px-4 py-2.5 rounded-xl bg-gray-900 text-white font-bold text-xs sm:text-sm shrink-0 hover:bg-gray-800 cursor-pointer">
+                        다음 문제 →
+                    </button>
+                `;
+            }
+        }
+
+        function skipSpellQuestion() {
+            if (studySession.isAnswered) return;
+            const input = document.getElementById("spell-input");
+            input.value = "(모름)";
+            checkSpellAnswer();
+        }
+
+        // -------------------------------------------------------------------------
+        // D. 매칭 스피드 게임 (Matching)
+        // -------------------------------------------------------------------------
+        let matchingState = {
+            selectedTile: null,
+            matchedPairs: 0,
+            totalPairs: 0,
+            startTime: 0,
+            timerInterval: null
+        };
+
+        function renderMatchingGame(pool) {
+            const body = document.getElementById("study-body");
+            const subset = shuffleArray(pool).slice(0, 6); // 6쌍 = 12타일
+            matchingState = {
+                selectedTile: null,
+                matchedPairs: 0,
+                totalPairs: subset.length,
+                startTime: Date.now(),
+                timerInterval: null
+            };
+
+            document.getElementById("study-progress-text").textContent = "0";
+            document.getElementById("study-total-text").textContent = subset.length;
+            document.getElementById("study-progress-bar").style.width = "0%";
+
+            const tiles = [];
+            subset.forEach(ion => {
+                tiles.push({ pairId: ion.id, kind: "formula", html: `<span class="ion-formula formula-font text-2xl sm:text-3xl font-extrabold">${ion.formulaHtml}</span>` });
+                tiles.push({ pairId: ion.id, kind: "name", html: `<span class="text-base sm:text-lg font-bold">${ion.name}</span>` });
+            });
+            const shuffledTiles = shuffleArray(tiles);
+
+            body.innerHTML = `
+                <div class="w-full max-w-3xl flex flex-col gap-4 animate-pop">
+                    <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-gray-200">
+                        <span class="text-xs sm:text-sm font-bold text-gray-600">서로 짝이 되는 이온식과 이름을 차례로 터치하세요!</span>
+                        <span id="matching-timer" class="font-mono font-extrabold text-[#74b816] text-base">0.0초</span>
+                    </div>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                        ${shuffledTiles.map((t, idx) => `
+                            <button type="button" id="match-tile-${idx}" data-pair-id="${t.pairId}" onclick="handleMatchTileClick(${idx})"
+                                class="match-tile bg-white hover:bg-gray-50 border-2 border-gray-200 rounded-2xl h-24 sm:h-28 p-2 flex items-center justify-center text-center text-gray-800 shadow-2xs transition cursor-pointer">
+                                ${t.html}
+                            </button>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+
+            matchingState.timerInterval = setInterval(() => {
+                const timerEl = document.getElementById("matching-timer");
+                if (!timerEl) {
+                    clearInterval(matchingState.timerInterval);
+                    return;
+                }
+                const elapsed = ((Date.now() - matchingState.startTime) / 1000).toFixed(1);
+                timerEl.textContent = `${elapsed}초`;
+            }, 100);
+        }
+
+        function handleMatchTileClick(idx) {
+            const tile = document.getElementById(`match-tile-${idx}`);
+            if (!tile || tile.disabled) return;
+
+            if (matchingState.selectedTile === null) {
+                matchingState.selectedTile = idx;
+                tile.classList.remove("border-gray-200", "bg-white");
+                tile.classList.add("border-[#82c91e]", "bg-[#f4fce3]", "scale-[0.98]");
+                return;
+            }
+
+            if (matchingState.selectedTile === idx) {
+                tile.classList.remove("border-[#82c91e]", "bg-[#f4fce3]", "scale-[0.98]");
+                tile.classList.add("border-gray-200", "bg-white");
+                matchingState.selectedTile = null;
+                return;
+            }
+
+            const firstIdx = matchingState.selectedTile;
+            const firstTile = document.getElementById(`match-tile-${firstIdx}`);
+            matchingState.selectedTile = null;
+
+            if (firstTile.dataset.pairId === tile.dataset.pairId) {
+                // 매칭 성공
+                [firstTile, tile].forEach(el => {
+                    el.disabled = true;
+                    el.className = "match-tile bg-[#e9fac8] border-2 border-[#82c91e] text-[#5c940d] rounded-2xl h-24 sm:h-28 p-2 flex items-center justify-center text-center opacity-50 transition";
+                });
+                matchingState.matchedPairs++;
+                document.getElementById("study-progress-text").textContent = matchingState.matchedPairs;
+                const pct = Math.round((matchingState.matchedPairs / matchingState.totalPairs) * 100);
+                document.getElementById("study-progress-bar").style.width = `${pct}%`;
+
+                if (matchingState.matchedPairs === matchingState.totalPairs) {
+                    clearInterval(matchingState.timerInterval);
+                    const finalTime = ((Date.now() - matchingState.startTime) / 1000).toFixed(1);
+                    setTimeout(() => renderStudyComplete(finalTime), 350);
+                }
+            } else {
+                // 매칭 실패
+                [firstTile, tile].forEach(el => {
+                    el.classList.add("border-rose-400", "bg-rose-50", "animate-shake");
+                });
+                setTimeout(() => {
+                    [firstTile, tile].forEach(el => {
+                        el.classList.remove("border-[#82c91e]", "bg-[#f4fce3]", "scale-[0.98]", "border-rose-400", "bg-rose-50", "animate-shake");
+                        el.classList.add("border-gray-200", "bg-white");
+                    });
+                }, 400);
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // E. 학습 완료 축하 화면
+        // -------------------------------------------------------------------------
+        function renderStudyComplete(matchingSeconds = null) {
+            document.getElementById("study-progress-bar").style.width = "100%";
+
+            // 진행률 저장 (전체 카드 기준 100%, 부분 구간 학습 시에도 최대 100% 반영)
+            if (["memorize", "recall", "spell"].includes(studySession.mode)) {
+                const ratio = Math.round((studySession.totalInitial / IONS_DATA.length) * 100);
+                const newPct = Math.min(100, Math.max(appState.progress[studySession.mode] || 0, ratio >= 90 ? 100 : ratio));
+                // 현재 필터 세트를 모두 마쳤으면 100% 달성 처리하여 성취감 제공
+                appState.progress[studySession.mode] = 100;
+                saveState();
+            }
+
+            const modeNames = {
+                memorize: "암기",
+                recall: "리콜",
+                spell: "스펠",
+                matching: "매칭",
+                test: "종합 테스트"
+            };
+            const currentModeName = modeNames[studySession.mode];
+            const nextModeMap = { memorize: "recall", recall: "spell", spell: "test", matching: "memorize", test: "memorize" };
+            const nextMode = nextModeMap[studySession.mode];
+
+            const body = document.getElementById("study-body");
+            body.innerHTML = `
+                <div class="w-full max-w-md bg-white border border-gray-200 rounded-3xl p-8 text-center shadow-lg animate-pop">
+                    <div class="w-20 h-20 rounded-full bg-[#e9fac8] text-[#74b816] flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-gray-900 mb-1">${currentModeName} 학습 완료!</h3>
+                    <p class="text-gray-500 text-sm mb-6">
+                        ${matchingSeconds
+                            ? `총 <strong>${matchingSeconds}초</strong> 만에 모든 이온 짝을 맞췄습니다!`
+                            : `총 <strong>${studySession.totalInitial}개</strong>의 이온 카드를 모두 정복했습니다!`}
+                    </p>
+
+                    <div class="bg-gray-50 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-2 text-center border border-gray-100">
+                        <div>
+                            <div class="text-xs text-gray-400 font-semibold">학습 카드 수</div>
+                            <div class="text-lg font-extrabold text-gray-800">${matchingSeconds ? matchingState.totalPairs + '쌍' : studySession.totalInitial + '개'}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400 font-semibold">${matchingSeconds ? '클리어 기록' : '다시 도전 횟수'}</div>
+                            <div class="text-lg font-extrabold text-[#74b816]">${matchingSeconds ? matchingSeconds + '초' : studySession.wrongCount + '회'}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5">
+                        <button onclick="startMode('${nextMode}')" class="w-full py-3.5 rounded-xl bg-[#82c91e] hover:bg-[#74b816] text-white font-extrabold text-base shadow-sm transition cursor-pointer">
+                            다음 단계 (${modeNames[nextMode]}) 이어서 하기 →
+                        </button>
+                        <button onclick="startMode('${studySession.mode}')" class="w-full py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition cursor-pointer">
+                            한 번 더 복습하기
+                        </button>
+                        <button onclick="exitStudyMode()" class="w-full py-2.5 text-gray-400 hover:text-gray-600 font-semibold text-xs transition cursor-pointer">
+                            홈 화면으로 돌아가기
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleFavoriteInStudy(id) {
+            toggleFavorite(id);
+            if (studySession.mode === "memorize" && studySession.queue.length > 0) {
+                const wasFlipped = studySession.isFlipped;
+                renderMemorizeCard(studySession.queue[0]);
+                if (wasFlipped) revealMemorizeAnswer();
+            }
+        }
+
+        // =========================================================================
+        // 5. 필기 노트 모달, 초기화 모달, 키보드 단축키 & 토스트
+        // =========================================================================
+        function openNoteSummaryModal() {
+            const cationTbody = document.getElementById("modal-cation-tbody");
+            const anionTbody = document.getElementById("modal-anion-tbody");
+
+            cationTbody.innerHTML = IONS_DATA.filter(i => i.type === "cation").map(i => `
+                <tr class="${i.polyatomic ? 'bg-purple-50/50' : ''}">
+                    <td class="border border-gray-200 py-1.5 font-bold text-rose-600 text-xs">${i.charge}</td>
+                    <td class="border border-gray-200 py-1.5 font-medium text-gray-800">${i.name}</td>
+                    <td class="border border-gray-200 py-1.5 ion-formula formula-font font-extrabold text-gray-900">${i.formulaHtml}</td>
+                </tr>
+            `).join("");
+
+            anionTbody.innerHTML = IONS_DATA.filter(i => i.type === "anion").map(i => `
+                <tr class="${i.polyatomic ? 'bg-purple-50/50' : ''}">
+                    <td class="border border-gray-200 py-1.5 font-bold text-blue-600 text-xs">${i.charge}</td>
+                    <td class="border border-gray-200 py-1.5 font-medium text-gray-800">${i.name}</td>
+                    <td class="border border-gray-200 py-1.5 ion-formula formula-font font-extrabold text-gray-900">${i.formulaHtml}</td>
+                </tr>
+            `).join("");
+
+            document.getElementById("note-modal").classList.remove("hidden");
+        }
+
+        function closeNoteSummaryModal() {
+            document.getElementById("note-modal").classList.add("hidden");
+        }
+
+        function openResetModal() {
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+
+        function confirmResetProgress() {
+            appState.favorites = [];
+            appState.progress = { memorize: 0, recall: 0, spell: 0 };
+            saveState();
+            closeResetModal();
+            renderHome();
+            showToast("모든 학습 기록이 초기화되었습니다.");
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "bg-gray-900/90 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg animate-pop";
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 2200);
+        }
+
+        // 키보드 단축키 지원 (Space, Enter, 1~4, ESC)
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                if (!document.getElementById("note-modal").classList.contains("hidden")) {
+                    closeNoteSummaryModal();
+                    return;
+                }
+                if (!document.getElementById("reset-modal").classList.contains("hidden")) {
+                    closeResetModal();
+                    return;
+                }
+                if (studySession.mode) {
+                    exitStudyMode();
+                    return;
+                }
+            }
+
+            if (!studySession.mode) return;
+
+            // 암기 모드 단축키
+            if (studySession.mode === "memorize" && studySession.queue.length > 0) {
+                if (e.code === "Space") {
+                    e.preventDefault();
+                    if (!studySession.isFlipped) revealMemorizeAnswer();
+                } else if (e.key === "Enter" && studySession.isFlipped) {
+                    e.preventDefault();
+                    handleMemorizeChoice(true);
+                } else if ((e.key === "x" || e.key === "X") && studySession.isFlipped) {
+                    e.preventDefault();
+                    handleMemorizeChoice(false);
+                }
+            }
+
+            // 리콜 모드 1~4 숫자키 단축키
+            if ((studySession.mode === "recall" || (studySession.mode === "test" && studySession.completedCount % 2 === 0)) && !studySession.isAnswered) {
+                if (["1", "2", "3", "4"].includes(e.key)) {
+                    const idx = Number(e.key) - 1;
+                    const btn = document.getElementById(`recall-opt-${idx}`);
+                    if (btn) btn.click();
+                }
+            }
+        });
+
+        // 초기 실행
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            renderHome();
+        });
+    </script>
+</body>
+</html>
